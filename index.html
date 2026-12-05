@@ -1691,7 +1691,7 @@ function y3Init(){const box=document.getElementById("ymapbox");if(!box||!y3.on)r
    if(rng()<.6)part("box",0x3e4a5a,n*1.0+.4,.02,2.3,(n-1)*.5,.01,0,row);for(let j=0;j<n;j++)shroud(row,j*1.0,0,0,j===n-1&&rng()<.5?.55:1);world.add(row)}
   for(let i=0;i<POP.shells[step];i++){const p=pick(i<10?90:260,40);if(p)shell(world,p[0],p[1],rng()*6.28,rng()<.35)}
   for(let i=0;i<6+step*2;i++){const p=pick(300,40);if(p)aid(p[0],p[1],rng)}
-  {const k0=st.key;mxLoad().then(()=>{{if(MX.ready&&st.key===k0)mxPlace(step,rng);mxSwap(rng)}})}
+  // personnages : bonshommes en blocs (les personnages réalistes ne sont plus chargés)
   (y3.shells||[]).filter(([x,z])=>Math.hypot(x-st.tgt.x,z-st.tgt.z)<260).slice(0,70).forEach(([x,z,pts,flats],q)=>{(flats||[0]).forEach((y,fi)=>{if(fi<3)room(world,x,y+.15,z,rng()*6.28,(q*31+fi*7+1)|0)});for(let j=0;j<1+((rng()*2)|0);j++)life(world,x+(rng()-.5)*3,z+(rng()-.5)*3,0)})}
  function ray(x,z){for(let a=0;a<6.283;a+=.3927){const fx=-Math.sin(a),fz=-Math.cos(a);let ok=true;for(let s=2;s<=60;s+=1.5)if(!y3.free(x+fx*s,z+fz*s)){ok=false;break}if(ok)return a}return null}
  function spawn(){wk.yaw=-.9;for(let r=14;r<260;r+=3)for(let a=0;a<6.283;a+=r?3/r:7){const x=st.tgt.x+Math.cos(a)*r,z=st.tgt.z+Math.sin(a)*r;if(y3.open(x,z)&&!water(x,z)&&!(y3.mounds||[]).some(([mx,mz,mr])=>Math.hypot(x-mx,z-mz)<mr+2)){const d=ray(x,z);if(d!==null){wk.x=x;wk.z=z;wk.yaw=d;return}}}
@@ -1727,7 +1727,8 @@ function y3Init(){const box=document.getElementById("ymapbox");if(!box||!y3.on)r
   ui.fd.innerHTML="<div>Le soir tombe.</div>";ui.fd.classList.add("on");
   setTimeout(()=>{let a=Math.atan2(wk.x-t.x,wk.z-t.z);const a0=a;{const ok=(x,z)=>(y3.open?y3.open(x,z):y3.free(x,z))&&!water(x,z);let best=-1;for(let i=0;i<24;i++){const b=a0+i*Math.PI/12;const tx=t.x+Math.sin(b)*3.4,tz=t.z+Math.cos(b)*3.4;let s=0;for(let r=-1.6;r<=1.8;r+=.4)for(let q=-1.6;q<=1.6;q+=.8)if(ok(tx+Math.sin(b)*r+Math.cos(b)*q,tz+Math.cos(b)*r-Math.sin(b)*q))s++;if(s>best){best=s;a=b}}}const fx=t.x+Math.sin(a)*3.4,fz=t.z+Math.cos(a)*3.4;setNight(true,fx,fz);
    if(!t.party){t.party=new THREE.Group();t.party.position.set(fx,0,fz);world.add(t.party);fire(fx,fz);
-    if(MX.ready)[["adam",a+Math.PI,1],["femme_robe",a+Math.PI*.45,1],["elizabeth",a+Math.PI*1.55,.6]].forEach(([k,ang,s])=>{const x=Math.sin(ang)*1.35,z=Math.cos(ang)*1.35,o=mxSpawn(k,"sitting_idle",x,z,Math.atan2(-x,-z),t.party);o.scale.setScalar(.01*s)})}
+    if(MX.ready)[["adam",a+Math.PI,1],["femme_robe",a+Math.PI*.45,1],["elizabeth",a+Math.PI*1.55,.6]].forEach(([k,ang,s])=>{const x=Math.sin(ang)*1.35,z=Math.cos(ang)*1.35,o=mxSpawn(k,"sitting_idle",x,z,Math.atan2(-x,-z),t.party);o.scale.setScalar(.01*s)});
+    else[[1.75,{},a+Math.PI],[1.6,{hijab:true,dress:true},a+Math.PI*.45],[1.05,{},a+Math.PI*1.55]].forEach(([h,o,ang])=>{const x=Math.sin(ang)*1.35,z=Math.cos(ang)*1.35,p=person(h,t.party,o);p.g.position.set(x,0,z);p.g.rotation.y=Math.atan2(-x,-z);sitDown(p)})}
    t.party.visible=true;wk.x=fx+Math.sin(a)*2.5;wk.z=fz+Math.cos(a)*2.5;wk.yaw=a;wk.alt=1.1;wk.pitch=-.14;ui.fd.classList.remove("on");step1()},1600);
   const step1=()=>{y3snd.word("ahlanws");say(AR("Le père","أهلا وسهلا، اقعد اقعد","Bienvenue, assieds-toi, assieds-toi."),[["S'asseoir avec eux",step2]],true)};
   const step2=()=>say(AR("La mère","ما عنا إشي كتير، بس كُل معنا","On n'a pas grand-chose, mais mange avec nous.")+`<p><i>Un peu de lentilles, du pain cuit sur le feu, du thé à la sauge.</i></p>`,[["Manger avec eux",eat],["Refuser poliment",()=>say(AR("La mère","عيب! ما بصير، لازم تاكل","Ça ne se fait pas ! Tu dois manger."),[["Manger avec eux",eat]],true)]],true);
@@ -1748,8 +1749,10 @@ function y3Init(){const box=document.getElementById("ymapbox");if(!box||!y3.on)r
   const sk=SKIN[(rng()*3)|0];const arm=part("cyl",sk,.045,.55,.045,.75,.62,.15,g,0,0,-.9);const hand=part("sph",sk,.06,.07,.04,1.02,.82,.15,g);
   const diggers=[];for(let k=0;k<2;k++){const pp=person(1.65,g,{});pp.g.position.set(k?-1.6:1.4,0,k?.9:-1.2);pp.g.rotation.y=k?.9:-2.2;const hip=pp.legs[0].position.y;pp.g.position.y-=hip*.55;pp.legs.forEach(l=>l.rotation.x=-.4);pp.knees.forEach(q=>q.rotation.x=1.9);pp.noArms=true;diggers.push(pp)}
   world.add(g);RESC.push({x,z,g,arm,hand,diggers,blocks,slab,heavy,left:7,done:false,crowd:[]})}
+ function blockCrowd(r){const hp=r.hand.position,h=person(1.6,r.g,{hijab:true,dress:true});h.g.position.set(hp.x+.75,0,hp.z+.05);h.g.rotation.y=-Math.PI/2;sitDown(h);h.arms[1].rotation.x=-1.3;r.wavers=[];
+  for(let k=0;k<3;k++){const a=k*2.1+Math.random(),x=Math.cos(a)*4.2,z=Math.sin(a)*4.2,w=Math.random()<.5,p=person(1.55+Math.random()*.25,r.g,{hijab:w,dress:w});p.g.position.set(x,0,z);p.g.rotation.y=Math.atan2(-x,-z);p.noArms=true;r.wavers.push(p)}}
  function rescueCrowd(r){// remplacer les bonshommes par les vrais personnages : creuseurs, quelqu'un qui tient la main, des gens qui agitent les bras
-  if(r.crowded||!MX.ready)return;r.crowded=true;r.diggers.forEach(pp=>{const p=pp.g.position;r.crowd.push(mxSpawn(["adam","brian","bryce"][(Math.random()*3)|0],"dig_and_plant_seeds",p.x,p.z,pp.g.rotation.y,r.g));r.g.remove(pp.g)});r.diggers=[];
+  if(r.crowded)return;r.crowded=true;if(!MX.ready){blockCrowd(r);return}r.diggers.forEach(pp=>{const p=pp.g.position;r.crowd.push(mxSpawn(["adam","brian","bryce"][(Math.random()*3)|0],"dig_and_plant_seeds",p.x,p.z,pp.g.rotation.y,r.g));r.g.remove(pp.g)});r.diggers=[];
   const hp=r.hand.position,hold=mxSpawn(Math.random()<.5?"femme_robe":"adam","sitting_dazed",hp.x+.75,hp.z+.05,-Math.PI/2,r.g);r.crowd.push(hold);
   for(let k=0;k<3;k++){const a=k*2.1+Math.random(),o=mxSpawn(mxWho(),"crying",Math.cos(a)*4.2,Math.sin(a)*4.2,Math.atan2(-Math.cos(a),-Math.sin(a)),r.g);o.userData.wave=k;r.crowd.push(o)}}
  let carry=null;const ray3=new THREE.Raycaster(),mv2=new THREE.Vector2();
@@ -1764,21 +1767,21 @@ function y3Init(){const box=document.getElementById("ymapbox");if(!box||!y3.on)r
   world.attach(m);carry={m,r};r.blocks.splice(r.blocks.indexOf(m),1)}
  function heavyFlow(r){if(r.calling)return;
   say(`<p><i>Tu essaies de soulever la dalle. Elle ne bouge pas d'un centimètre.</i></p>`,[["Appeler à l'aide",()=>{r.calling=true;
-   const hp=[];for(let k=0;k<3;k++){const a=k*2.1+.6;if(MX.ready)hp.push(mxSpawn(["adam","brian","bryce"][k],"dig_and_plant_seeds",Math.cos(a)*1.7,Math.sin(a)*1.7,Math.atan2(-Math.cos(a),-Math.sin(a)),r.g))}
+   const hp=[];for(let k=0;k<3;k++){const a=k*2.1+.6;if(MX.ready)hp.push(mxSpawn(["adam","brian","bryce"][k],"dig_and_plant_seeds",Math.cos(a)*1.7,Math.sin(a)*1.7,Math.atan2(-Math.cos(a),-Math.sin(a)),r.g));else{const x=Math.cos(a)*1.7,z=Math.sin(a)*1.7,p=person(1.7,r.g,{});p.g.position.set(x,0,z);p.g.rotation.y=Math.atan2(-x,-z);p.noArms=true;r.diggers.push(p)}}
    r.shake=performance.now();say(`<p><i>Des voisins accourent. À cinq, vous poussez la dalle.</i></p>`,[],true);
    setTimeout(()=>{r.shake=0;say(`<p><i>Même à cinq, elle ne bouge pas. Il faudrait un engin. Il n'y en a presque plus à Gaza.</i></p>`,[["Attendre",()=>{
     ui.fd.innerHTML="<div>Vous attendez.</div><small>Une heure. Puis deux. Quelqu'un tient toujours la main.</small>";ui.fd.classList.add("on");
     setTimeout(()=>{ui.fd.classList.remove("on");r.done=true;r.calling=false},6500)}]],true)},6000)}]])}
  function rescueEnd(r){r.done=true;const ok=Math.random()<.55;
   setTimeout(()=>{r.arm.visible=r.hand.visible=false;
-   if(ok){if(MX.ready){r.surv=mxSpawn("elizabeth","sitting_dazed",.2,.3,Math.random()*6,r.g);r.crowd.push(r.surv)}const amb=yStep>=2&&Math.random()<.5;say(`<p><i>Le dernier bloc enlevé, vous la tirez dehors. Couverte de poussière. Elle respire.</i></p><p><i>${amb?"Au loin, une sirène : une ambulance arrive.":"Il n'y a pas d'ambulance. Quelqu'un est parti chercher une carriole."}</i></p>`);setTimeout(()=>fetchVictim(r,amb),amb?1500:5000)}
+   if(ok){if(MX.ready){r.surv=mxSpawn("elizabeth","sitting_dazed",.2,.3,Math.random()*6,r.g);r.crowd.push(r.surv)}else{const p=person(1.55,r.g,{hijab:true,dress:true,torn:true});p.g.position.set(.2,0,.3);p.g.rotation.y=Math.random()*6;sitDown(p);r.surv=p.g}const amb=yStep>=2&&Math.random()<.5;say(`<p><i>Le dernier bloc enlevé, vous la tirez dehors. Couverte de poussière. Elle respire.</i></p><p><i>${amb?"Au loin, une sirène : une ambulance arrive.":"Il n'y a pas d'ambulance. Quelqu'un est parti chercher une carriole."}</i></p>`);setTimeout(()=>fetchVictim(r,amb),amb?1500:5000)}
    else{shroud(r.g,0,.2,.3,1);say(`<p><i>Le dernier bloc enlevé… elle ne respire plus. Celle qui tenait sa main ne la lâche pas.</i></p>`)}},400)}
  function fetchVictim(r,amb){let a=0,bs=-1;for(let k=0;k<16;k++){const b=k/16*6.283;let s=0;for(let d=6;d<=60;d+=6)if(y3.free(r.x+Math.sin(b)*d,r.z+Math.cos(b)*d))s++;if(s>bs){bs=s;a=b}}
   const x=r.x+Math.sin(a)*60,z=r.z+Math.cos(a)*60,dir=a+Math.PI;
   if(amb){const o=ambulance(x,z,dir);world.add(o.g);movers.push({g:o.g,parts:[],v:10,t:0,car:true,amb:o.lights,go:[r.x+Math.sin(a)*4,r.z+Math.cos(a)*4],r})}
   else{const o=cart(x,z,dir);world.add(o.g);movers.push({g:o.g,parts:o.parts,dk:o.dk,v:1.3,t:0,go:[r.x+Math.sin(a)*3.5,r.z+Math.cos(a)*3.5],r})}}
  function rescueTick(dt,now){if(carry){const f=new THREE.Vector3();cam.getWorldDirection(f);carry.m.position.copy(cam.position).addScaledVector(f,1.5);carry.m.position.y-=.75;carry.m.rotation.y=wk.yaw}
-  RESC.forEach(r=>{if(Math.hypot(r.x-cam.position.x,r.z-cam.position.z)<200)rescueCrowd(r);if(r.shake&&r.slab)r.slab.position.y=1.05+Math.abs(Math.sin(now/90))*.03})}
+  RESC.forEach(r=>{if(Math.hypot(r.x-cam.position.x,r.z-cam.position.z)<200)rescueCrowd(r);if(Math.hypot(r.x-cam.position.x,r.z-cam.position.z)<120){(r.wavers||[]).forEach((p,i)=>{p.arms[0].rotation.x=-2.7+Math.sin(now/110+i*1.7)*.45;p.arms[1].rotation.x=-2.5+Math.sin(now/130+i)*.4});r.diggers.forEach((p,i)=>p.arms.forEach(a=>a.rotation.x=-1.1+Math.sin(now/170+i*2)*.55))}if(r.shake&&r.slab)r.slab.position.y=1.05+Math.abs(Math.sin(now/90))*.03})}
  function waveArms(o,t){// lever et agiter un bras par-dessus l'animation
   const pre=o.userData.pref||"mixamorig",a=o.getObjectByName(pre+"RightArm"),f=o.getObjectByName(pre+"RightForeArm");if(!a)return;a.rotation.set(0,0,-1.9+Math.sin(t*7+o.userData.wave)*.35);if(f)f.rotation.set(0,0,-.4+Math.sin(t*7)*.3)}
  function act(t){if(!t)return;
