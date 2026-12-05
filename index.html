@@ -649,8 +649,10 @@ const SUBS=[
 [1080,"u1","Ce qui t'a encouragé à faire ton Alya, c'est les faits divers ?"],[1099,"u1","Avant ça, tu disais pas : j'irai vivre un jour en Israël ?"]
 ];
 // Extraits vidéo. Temps en secondes dans le film complet (TSAHAL VIDEOGAME_1, 17/12/2024).
-const V={intro:"videos/generique.mp4",s1:"videos/sessions/s1.mp4",s2:"videos/sessions/s2.mp4",s3a:"videos/sessions/s3a.mp4",s3b:"videos/sessions/s3b.mp4",s3c:"videos/sessions/s3c.mp4",s4a:"videos/sessions/s4a.mp4",s4b:"videos/sessions/s4b.mp4"};
-const FILES=[{k:"intro",a:0,d:55},{k:"s1",a:55,d:163},{k:"s2",a:218,d:101},{k:"s3a",a:319,d:151},{k:"s3b",a:470,d:150},{k:"s3c",a:620,d:152},{k:"s4a",a:772,d:178},{k:"s4b",a:950,d:168}];
+const V={intro_a:"videos/generique_a.mp4",intro_b:"videos/generique_b.mp4",intro_c:"videos/generique_c.mp4",intro:"videos/generique_a.mp4",s1_a:"videos/sessions/s1_a.mp4",s1_b:"videos/sessions/s1_b.mp4",s2:"videos/sessions/s2.mp4",s3a_a:"videos/sessions/s3a_a.mp4",s3a_b:"videos/sessions/s3a_b.mp4",s3b_a:"videos/sessions/s3b_a.mp4",s3b_b:"videos/sessions/s3b_b.mp4",s3c_a:"videos/sessions/s3c_a.mp4",s3c_b:"videos/sessions/s3c_b.mp4",s4a_a:"videos/sessions/s4a_a.mp4",s4a_b:"videos/sessions/s4a_b.mp4",s4b_a:"videos/sessions/s4b_a.mp4",s4b_b:"videos/sessions/s4b_b.mp4"};
+const FILES=[{k:"intro_a",a:0.0000,d:18.5519},{k:"intro_b",a:18.5519,d:18.3850},{k:"intro_c",a:36.9369,d:18.0631},{k:"s1_a",a:55.0000,d:81.1694},{k:"s1_b",a:136.1694,d:81.8306},{k:"s2",a:218,d:101},{k:"s3a_a",a:319.0000,d:75.4607},{k:"s3a_b",a:394.4607,d:75.5393},{k:"s3b_a",a:470.0000,d:75.3114},{k:"s3b_b",a:545.3114,d:74.6886},{k:"s3c_a",a:620.0000,d:76.4291},{k:"s3c_b",a:696.4291,d:75.5709},{k:"s4a_a",a:772.0000,d:88.8600},{k:"s4a_b",a:860.8600,d:89.1400},{k:"s4b_a",a:950.0000,d:84.0997},{k:"s4b_b",a:1034.0997,d:83.9003}];
+window.INTRO_PARTS=["videos/generique_a.mp4","videos/generique_b.mp4","videos/generique_c.mp4"];
+
 const CARDS={mort:{n:"LA MORT",q:"« Have you ever killed someone? »"},
  combien:{n:"LA MORT II · COMBIEN",q:"« How many? »"},
  ressenti:{n:"LA MORT III · LE RESSENTI",q:"« What did you feel, the first time you saw him dead in front of you? »"},
@@ -697,7 +699,7 @@ const BV=document.getElementById("bootv");
 function bootOn(){snd.boot();document.getElementById("power").style.display="none";document.getElementById("crt").classList.add("on");setTimeout(bootPlay,650)}
 function bootPlay(){document.getElementById("bmenu").style.display="none";
  if(!V.intro){bootEnd();return}
- if(!BV.src){BV.src=V.intro;BV.addEventListener("ended",bootEnd)}
+ if(!BV.src){const L=window.INTRO_PARTS||[V.intro];let k=0;BV.src=L[0];BV.addEventListener("ended",()=>{if(++k<L.length){BV.src=L[k];BV.play().catch(()=>{})}else{k=0;if(L.length>1)BV.src=L[0];bootEnd()}})}
  BV.currentTime=0;BV.classList.add("on");BV.play().catch(()=>{});document.getElementById("bskip").style.display="block"}
 function bootEnd(){BV.pause();document.getElementById("bskip").style.display="none";document.getElementById("bmenu").style.display="flex"}
 function bootStart(){BV.pause();snd.boot();document.getElementById("boot").classList.add("gone");toSelect()}
@@ -917,7 +919,7 @@ function yplay(i){const v=document.getElementById("yv");v.style.display="flex";v
 function closeAux(){document.getElementById("auxwrap").innerHTML=""}
 
 // Correspondance avec Yaser : les vidéos sous-titrées par Linda (versions sous-titrées avec Checksub).
-const YV={1:["videos/correspondances/h1_0.mp4","videos/correspondances/h1_1.mp4","videos/correspondances/h1_2.mp4","videos/correspondances/h1_3.mp4","videos/correspondances/h1_4.mp4","videos/correspondances/h1_5.mp4","videos/correspondances/h1_6.mp4"],2:["videos/correspondances/h2_0.mp4","videos/correspondances/h2_1.mp4","videos/correspondances/h2_2.mp4","videos/correspondances/h2_3.mp4"],3:["videos/correspondances/h3_0.mp4","videos/correspondances/h3_1.mp4","videos/correspondances/h3_2.mp4","videos/correspondances/h3_3.mp4"],4:["videos/correspondances/h4_0.mp4","videos/correspondances/h4_1.mp4"],5:["videos/correspondances/h5_0.mp4"],6:["videos/correspondances/h6_0.mp4","videos/correspondances/h6_1.mp4","videos/correspondances/h6_2.mp4","videos/correspondances/h6_3.mp4"]};
+const YV={1:["videos/correspondances/h1_0_a.mp4","videos/correspondances/h1_0_b.mp4","videos/correspondances/h1_1_a.mp4","videos/correspondances/h1_1_b.mp4","videos/correspondances/h1_2_a.mp4","videos/correspondances/h1_2_b.mp4","videos/correspondances/h1_3_a.mp4","videos/correspondances/h1_3_b.mp4","videos/correspondances/h1_4_a.mp4","videos/correspondances/h1_4_b.mp4","videos/correspondances/h1_5_a.mp4","videos/correspondances/h1_5_b.mp4","videos/correspondances/h1_6.mp4"],2:["videos/correspondances/h2_0_a.mp4","videos/correspondances/h2_0_b.mp4","videos/correspondances/h2_1_a.mp4","videos/correspondances/h2_1_b.mp4","videos/correspondances/h2_2_a.mp4","videos/correspondances/h2_2_b.mp4","videos/correspondances/h2_3.mp4"],3:["videos/correspondances/h3_0_a.mp4","videos/correspondances/h3_0_b.mp4","videos/correspondances/h3_1_a.mp4","videos/correspondances/h3_1_b.mp4","videos/correspondances/h3_2_a.mp4","videos/correspondances/h3_2_b.mp4","videos/correspondances/h3_3.mp4"],4:["videos/correspondances/h4_0_a.mp4","videos/correspondances/h4_0_b.mp4","videos/correspondances/h4_0_c.mp4","videos/correspondances/h4_1_a.mp4","videos/correspondances/h4_1_b.mp4"],5:["videos/correspondances/h5_0_a.mp4","videos/correspondances/h5_0_b.mp4"],6:["videos/correspondances/h6_0_a.mp4","videos/correspondances/h6_0_b.mp4","videos/correspondances/h6_1_a.mp4","videos/correspondances/h6_1_b.mp4","videos/correspondances/h6_2_a.mp4","videos/correspondances/h6_2_b.mp4","videos/correspondances/h6_3_a.mp4","videos/correspondances/h6_3_b.mp4"]};
 const YT=["Que faire après la guerre","Pendant la guerre","L'histoire du père de Yaser","Les bombardements se rapprochent","Les cigarettes à 90 $","Souvenirs, la cagnotte et les militaires"];
 yasserBody=function(){return `<p style="font-style:italic">Ici, il n'y a pas de K.O. Personne ne quitte la partie.</p>
 <div class="ystage" id="yv"><div class="ypair"><div class="ycrop ya"><video id="yvid" playsinline></video></div><div class="ycrop yd"><video id="yvid2" playsinline muted></video></div></div>
@@ -1137,7 +1139,7 @@ const ROUTE=[
   x:"Parti à pied jusqu'à la plage. Il n'a pas de quoi acheter une tente : il dort dans celle d'un inconnu.",v:null},
  {d:"APRÈS LA GALERIE TESSON",t:"Sa propre tente",p:[31.452,34.36395],ap:true,
   x:"Grâce à la vente à la galerie Tesson, il peut acheter sa propre tente, plus au nord.",v:0}];
-const MAPIMG={sat:"img/gaza_sat14.jpg",sat3d:"img/gaza_sat.jpg",plan:"img/gaza_plan.jpg",bgsat:"img/bg_sat.jpg",bgplan:"img/bg_plan.jpg",bld:"img/gaza_bld.json",st0:"img/st_0.jpg",st1:"img/st_1.jpg",st2:"img/st_2.jpg",st4:"img/st_4.jpg",st5:"img/st_5.jpg",st6:"img/st_6.jpg",st7:"img/st_7.jpg",ane:"sons/ane.mp4",guerre:"sons/guerre.mp4",la1:"sons/ar/la1.mp4",la2:"sons/ar/la2.mp4",la3:"sons/ar/la3.mp4",naam:"sons/ar/naam.mp4",ahlanws:"sons/ar/ahlanws.mp4",ahlan:"sons/ar/ahlan.mp4",asif:"sons/ar/asif.mp4",shukran:"sons/ar/shukran.mp4",b1:"sons/boom/b1.mp4",b2:"sons/boom/b2.mp4",b3:"sons/boom/b3.mp4",b4:"sons/boom/b4.mp4",b5:"sons/boom/b5.mp4",b6:"sons/boom/b6.mp4",b7:"sons/boom/b7.mp4",b8:"sons/boom/b8.mp4",persoCh:"persos/personnages.json",persoAn:"persos/animations.json"};
+const MAPIMG={sat:"img/gaza_sat14.jpg",sat3d:"img/gaza_sat.jpg",plan:"img/gaza_plan.jpg",bgsat:"img/bg_sat.jpg",bgplan:"img/bg_plan.jpg",bld:"img/gaza_bld.json",st0:"img/st_0.jpg",st1:"img/st_1.jpg",st2:"img/st_2.jpg",st4:"img/st_4.jpg",st5:"img/st_5.jpg",st6:"img/st_6.jpg",st7:"img/st_7.jpg",ane:"sons/ane.mp4",guerre:"sons/guerre.mp4",la1:"sons/ar/la1.mp4",la2:"sons/ar/la2.mp4",la3:"sons/ar/la3.mp4",naam:"sons/ar/naam.mp4",ahlanws:"sons/ar/ahlanws.mp4",ahlan:"sons/ar/ahlan.mp4",asif:"sons/ar/asif.mp4",shukran:"sons/ar/shukran.mp4",b1:"sons/boom/b1.mp4",b2:"sons/boom/b2.mp4",b3:"sons/boom/b3.mp4",b4:"sons/boom/b4.mp4",b5:"sons/boom/b5.mp4",b6:"sons/boom/b6.mp4",b7:"sons/boom/b7.mp4",b8:"sons/boom/b8.mp4",persoCh:"persos/personnages_1.json",persoCh2:"persos/personnages_2.json",persoAn:"persos/animations.json"};
 let yBase=null,ymapObj=null,YMDUMMY=0,yStep=0,yLayers=null,yTypeT=null,yMode="drone",yClock=null;
 // la bande de Gaza seulement
 const GZB=[[31.215,34.205],[31.6,34.575]];
@@ -1609,7 +1611,7 @@ function y3Init(){const box=document.getElementById("ymapbox");if(!box||!y3.on)r
   const load=src=>new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
   if(!THREE.GLTFLoader)await load("https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js");
   if(!THREE.SkeletonUtils)await load("https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js");
-  const [c,a]=await Promise.all([fetch(MAPIMG.persoCh).then(r=>r.json()),fetch(MAPIMG.persoAn).then(r=>r.json())]);
+  const [c,a,c2]=await Promise.all([fetch(MAPIMG.persoCh).then(r=>r.json()),fetch(MAPIMG.persoAn).then(r=>r.json()),MAPIMG.persoCh2?fetch(MAPIMG.persoCh2).then(r=>r.json()):{}]);Object.assign(c,c2);
   const gl=new THREE.GLTFLoader(),parse=j=>new Promise((ok,ko)=>gl.parse(mxGLB(j),"",ok,ko));
   for(const k in c){const maps=await mxStrip(c[k]);const g=await parse(c[k]);g.scene.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(maps[m.name]){m.map=maps[m.name]}})});MX.ch[k]=mxPrep(g.scene,k)}
   for(const k in a){const g=await parse(a[k]);MX.an[k]=g.animations[0]}
