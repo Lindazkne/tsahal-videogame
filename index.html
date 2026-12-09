@@ -66,8 +66,8 @@ button.b.y{border-color:var(--yel);color:var(--yel)}
 .aux .wbody{max-height:72vh;background:#e9ecef;color:#1b2430;font-size:13px;line-height:1.5}
 .aux .wbody p{color:#1b2430}
 /* décomposition */
-.frozen .win{filter:brightness(1.18) contrast(.8) saturate(.7);cursor:progress}
-.frozen .win *{pointer-events:none}.frozen .win .card:not(.used){pointer-events:auto;cursor:pointer}
+.frozen #win{filter:brightness(1.18) contrast(.8) saturate(.7);cursor:progress}
+.frozen #win .wbody *{pointer-events:none}.frozen #win .card:not(.used){pointer-events:auto;cursor:pointer}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:8}
 .ghost{position:fixed;pointer-events:none}
 .band{position:fixed;pointer-events:none;will-change:transform}
@@ -749,14 +749,15 @@ const busy=(t,a,b)=>act(`<h3>${t}</h3><p class="blink" style="margin-top:6px">�
 function playSeg(a,b,cb){playRange(a,b,()=>{markSeen(a,b);cb&&cb()})}
 
 /* ---------- écrans ---------- */
-function toSelect(){stopVideo();closeAux();const n=soldiersDone();
+function unfreezeUI(){document.body.classList.remove("frozen");const t=document.getElementById("wtitle");if(t)t.textContent="tsahal_videogame"}
+function toSelect(){stopVideo();unfreezeUI();closeAux();const n=soldiersDone();
  G.innerHTML=`<div class="hud piece"><div class="top"><div class="levels">${[3,2,1].map(l=>`<span class="lv ${l<=Math.min(3,n)?'on':''}">LEVEL ${l}</span>`).join("")}</div><div class="title">CHOISIR UNE SESSION</div><span class="mono">K.O. ${n}/3</span></div>
  <div class="grid">${S.map(s=>{const lock=s.soc&&n<3,ko=won.includes(s.id);return `<button class="tile ${ko?'ko':''}" ${lock?'style="opacity:.4"':''} onclick="${lock?"lockedSoc()":`session(${s.id})`}"><img src="${s.img}" alt=""><span>${s.soc?"NEXT LEVEL · ISRAELI SOCIETY · ":""}${s.name}${ko?' — K.O.':''}${lock?' 🔒':''}</span></button>`}).join("")}</div>
  <p style="margin-top:10px;font-size:12px" id="hint">${n>=3?"Next level débloqué : Israeli Society.":n>=2?"Un dossier s'est déverrouillé sur le bureau. Encore un K.O. pour le niveau suivant.":"Deux K.O. déverrouillent un dossier sur le bureau. Trois K.O. ouvrent le niveau suivant."}</p></div>`}
 function lockedSoc(){document.getElementById("hint").textContent="Niveau verrouillé : mettre K.O. les trois sessions d'abord.";snd.error()}
 // zones des cases de l'interface, en % de l'image (mesurées sur le film)
 const box=(l,t,w,h)=>`left:${l}%;top:${t}%;width:${w}%;height:${h}%`;
-function session(id){stopVideo();const s=S.find(x=>x.id===id);const lvl=s.soc?3:Math.min(3,soldiersDone()+1);C={s,ab:0,t:0,t0:0,used:[],app:[],phase:null};
+function session(id){stopVideo();unfreezeUI();const s=S.find(x=>x.id===id);const lvl=s.soc?3:Math.min(3,soldiersDone()+1);C={s,ab:0,t:0,t0:0,used:[],app:[],phase:null};
  G.innerHTML=`<div class="hud sessv"><div class="top piece" style="margin-bottom:0"><div class="levels">${[3,2,1].map(l=>`<span class="lv ${l<=lvl?'on':''}">LEVEL ${l}</span>`).join("")}</div><button class="b" style="font-size:11px;padding:4px 8px" onclick="toSelect()">◀ sessions</button></div>
  <div class="screen piece" style="aspect-ratio:480/252"><div class="vwrap"><video id="sv" playsinline poster="${s.img}"></video><img id="lastimg" alt="">
   ${[3,2,1].map((l,i)=>`<div class="lvpip ${l<lvl?'done':''} ${l===lvl?'on':''}" style="${box(13.5,6.6+i*3.4,10.5,2)}"><i></i><i></i><i></i></div>`).join("")}
@@ -967,7 +968,7 @@ if(soldiersDone()>=2){document.getElementById("yasIc").classList.remove("lock");
  b.onclick=()=>set(!document.body.classList.contains("typo2"));set(LS.get("tvg_typo2",true))})();
 /* ---------- fenêtres comme sur un vrai ordi : réduire, agrandir, fermer, déplacer ---------- */
 const WIN=document.getElementById("win"),TB=document.getElementById("tb");
-const wbusy=()=>document.body.classList.contains("frozen")||["fxc","code"].some(i=>{const e=document.getElementById(i);return e&&getComputedStyle(e).display!=="none"});
+const wbusy=()=>["fxc","code"].some(i=>{const e=document.getElementById(i);return e&&getComputedStyle(e).display!=="none"});
 const tabMain=TB.querySelector(".tab");let wasPlaying=false;
 function pauseAll(){wasPlaying=!!(vid&&!vid.paused);if(vid)vid.pause()}
 function minMain(){if(wbusy())return;pauseAll();WIN.classList.add("wmin");tabMain.classList.add("off")}
@@ -1056,7 +1057,7 @@ AUX.don=["Soutenir Yaser",`<p>Yaser vit à Gaza. Cette cagnotte, ouverte par Lin
 const firstLocked=k=>QUESTS.find(q=>q.k===k);
 function lockMsg(k){const q=firstLocked(k);AUX.lockmsg=["Accès refusé",`<p>Dossier verrouillé.</p><p style="color:#5d646c;margin-top:6px">Quête : ${q.goal.toLowerCase()}.</p>`];return "lockmsg"}
 Object.defineProperty(AUX,"quests",{get:()=>["quetes.txt",`<p style="color:#5d646c;margin-bottom:6px">Chaque victoire ouvre quelque chose sur le bureau.</p>${QUESTS.map(q=>{const ok=q.need();return `<div class="qrow ${ok?"ok":""}"><i>${ok?"☑":"☐"}</i><div>${q.goal}<small>${ok?"Débloqué : "+q.prize:"Récompense : ???"}</small></div></div>`}).join("")}`]});
-Object.defineProperty(AUX,"caps",{get:()=>["Images",`<div class="capg">${S.filter(s=>!s.soc&&won.includes(s.id)).map(s=>`<figure><img src="${s.last}" alt=""><figcaption>SESSION ${s.num} · K.O.</figcaption></figure>`).join("")}${YPH.map((p,i)=>`<figure class="yph" onclick="openAux('ph${i}')"><img src="${IMG[p.k]}" alt="${p.t}"><figcaption>${p.f}</figcaption></figure>`).join("")}</div>`]});
+Object.defineProperty(AUX,"caps",{get:()=>["Images",`<div class="capg">${YPH.map((p,i)=>`<figure class="yph" onclick="openAux('ph${i}')"><img src="${IMG[p.k]}" alt="${p.t}"><figcaption>${p.f}</figcaption></figure>`).join("")}</div>`]});
 const trText=s=>SUBS.filter(([t])=>t>=s.post[0]&&t<=s.b).map(([t,u,x])=>`<p><span class="sp ${u}">${u==="u1"?"USER 1":"USER 2"}</span>${x}</p>`).join("");
 Object.defineProperty(AUX,"trans",{get:()=>{const list=S.filter(s=>s.soc?socDone():won.includes(s.id));
  return ["Transcriptions",`${list.map(s=>`<div class="yrow" onclick="openAux('tr${s.id}')" style="padding:7px 2px;border-bottom:1px solid #c9d0d7;cursor:pointer"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#5d646c">📄 </span>session_${s.num}${s.soc?"_israeli_society":""}.txt</div>`).join("")}`]}});
